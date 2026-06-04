@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ビジネス御礼状ビルダー</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="max-w-3xl mx-auto p-4">
+  <h1 class="text-2xl font-bold text-center text-amber-700 mb-1">ビジネス御礼状ビルダー</h1>
+  <p class="text-center text-gray-500 text-sm mb-6">5場面 × 月別時候の挨拶 ＋ コピー機能</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <!-- 左：入力 -->
+    <div class="bg-white rounded-xl shadow p-4 space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">場面選択</label>
+        <div class="grid grid-cols-1 gap-1.5">
+          <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-amber-50 transition">
+            <input type="radio" name="scene" value="0" checked class="accent-amber-600"> <span class="text-sm">取引開始・初回注文のお礼</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-amber-50 transition">
+            <input type="radio" name="scene" value="1" class="accent-amber-600"> <span class="text-sm">ご紹介いただいたお礼</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-amber-50 transition">
+            <input type="radio" name="scene" value="2" class="accent-amber-600"> <span class="text-sm">ご協力・ご支援のお礼</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-amber-50 transition">
+            <input type="radio" name="scene" value="3" class="accent-amber-600"> <span class="text-sm">ご来訪・ご来社のお礼</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-amber-50 transition">
+            <input type="radio" name="scene" value="4" class="accent-amber-600"> <span class="text-sm">贈答品・お心遣いのお礼</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">月（時候の挨拶に使用）</label>
+        <select id="month" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+          <option value="1">1月（睦月）</option>
+          <option value="2">2月（如月）</option>
+          <option value="3">3月（弥生）</option>
+          <option value="4">4月（卯月）</option>
+          <option value="5">5月（皐月）</option>
+          <option value="6" selected>6月（水無月）</option>
+          <option value="7">7月（文月）</option>
+          <option value="8">8月（葉月）</option>
+          <option value="9">9月（長月）</option>
+          <option value="10">10月（神無月）</option>
+          <option value="11">11月（霜月）</option>
+          <option value="12">12月（師走）</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">差出人（自社名・氏名）</label>
+        <input id="sender" type="text" placeholder="例: 株式会社〇〇　山田 太郎" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">宛先（会社名・担当者名）</label>
+        <input id="recipient" type="text" placeholder="例: △△商事株式会社　鈴木様" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">具体的な内容・件名など</label>
+        <input id="subject" type="text" placeholder="例: 〇〇プロジェクト / △△様のご紹介" class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+
+      <button onclick="generate()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-lg transition">御礼状を生成</button>
+    </div>
+
+    <!-- 右：出力 -->
+    <div class="bg-white rounded-xl shadow p-4 flex flex-col">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-semibold text-gray-700">生成結果</h2>
+        <button onclick="copyText()" id="copy-btn" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-700 px-3 py-1 rounded-lg transition">コピー</button>
+      </div>
+      <textarea id="output" rows="24" readonly class="flex-1 w-full border rounded-lg p-3 text-sm bg-gray-50 font-sans leading-relaxed focus:outline-none resize-none" placeholder="左のフォームを入力して「御礼状を生成」をクリックしてください。"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const KISETSU = {
+  1:  '寒冷の候、貴社ますますご清栄のこととお慶び申し上げます。',
+  2:  '立春の候とはいえ、まだ寒さ厳しい折、貴社ますますご清栄のこととお慶び申し上げます。',
+  3:  '春暖の候、貴社ますますご隆盛のこととお慶び申し上げます。',
+  4:  '春色うららかな季節となりましたが、貴社ますますご発展のこととお慶び申し上げます。',
+  5:  '新緑の候、貴社ますますご清栄のこととお慶び申し上げます。',
+  6:  '梅雨の候、貴社ますますご清栄のこととお慶び申し上げます。',
+  7:  '盛夏の候、貴社ますますご隆盛のこととお慶び申し上げます。',
+  8:  '残暑厳しき折、貴社ますますご清栄のこととお慶び申し上げます。',
+  9:  '初秋の候、貴社ますますご清栄のこととお慶び申し上げます。',
+  10: '秋冷の候、貴社ますますご発展のこととお慶び申し上げます。',
+  11: '晩秋の候、貴社ますますご隆盛のこととお慶び申し上げます。',
+  12: '師走の候、貴社ますますご清栄のこととお慶び申し上げます。',
+};
+
+const SCENES = [
+  {
+    title: '取引開始・初回ご注文のお礼',
+    body: (r, s, kisetsu) =>
+`拝啓
+
+${kisetsu}
+
+平素より格別のご高配を賜り、厚く御礼申し上げます。
+
+この度は、${s}につきまして格別のお引き立てを賜り、誠にありがとうございました。
+
+初めてお取引いただく機会をいただきましたことを、心より光栄に存じます。ご期待に添えますよう、誠心誠意努力いたしますとともに、今後とも末永いお付き合いのほどよろしくお願い申し上げます。
+
+何かお気づきの点やご要望がございましたら、遠慮なくお申し付けください。引き続きご愛顧のほどよろしくお願い申し上げます。
+
+まずは書中をもちまして御礼申し上げます。
+
+敬具`
+  },
+  {
+    title: 'ご紹介いただいたお礼',
+    body: (r, s, kisetsu) =>
+`拝啓
+
+${kisetsu}
+
+平素より格別のご厚情を賜り、厚く御礼申し上げます。
+
+この度は、${s}をご紹介いただきまして、誠にありがとうございました。
+
+ご紹介のお言葉を頂戴できましたことは、弊社にとりまして大変光栄でございます。いただいたご縁を大切に、誠意を持って対応させていただく所存でございます。
+
+今後ともご指導ご鞭撻のほどよろしくお願い申し上げます。
+
+まずは書中をもちまして御礼申し上げます。
+
+敬具`
+  },
+  {
+    title: 'ご協力・ご支援のお礼',
+    body: (r, s, kisetsu) =>
+`拝啓
+
+${kisetsu}
+
+平素より格別のご高配を賜り、厚く御礼申し上げます。
+
+この度は、${s}に際しまして多大なるご協力・ご支援を賜り、誠にありがとうございました。
+
+皆様のご尽力のおかげで、無事に成果を上げることができました。深く感謝申し上げますとともに、今後もどうぞよろしくお願い申し上げます。
+
+取り急ぎ、書中をもちまして厚く御礼申し上げます。
+
+敬具`
+  },
+  {
+    title: 'ご来訪・ご来社のお礼',
+    body: (r, s, kisetsu) =>
+`拝啓
+
+${kisetsu}
+
+平素より格別のご厚誼を賜り、厚く御礼申し上げます。
+
+先日は、${s}の件にてご多忙中にもかかわらず弊社にご来訪いただき、誠にありがとうございました。
+
+ご丁寧なお時間をいただき、様々な貴重なお話を伺えましたことを、大変有益に存じております。いただいたご示唆を活かし、今後の業務改善に役立ててまいります。
+
+またの機会にお目にかかることを楽しみにしております。どうぞよろしくお願い申し上げます。
+
+まずは書中をもちまして御礼申し上げます。
+
+敬具`
+  },
+  {
+    title: '贈答品・お心遣いのお礼',
+    body: (r, s, kisetsu) =>
+`拝啓
+
+${kisetsu}
+
+平素より格別のご高配を賜り、厚く御礼申し上げます。
+
+この度は、${s}をご恵贈賜り、誠にありがとうございました。
+
+このような過分なお心遣いをいただき、恐縮の極みでございます。大切に頂戴いたします。
+
+今後ともご指導ご鞭撻のほどよろしくお願い申し上げます。
+
+取り急ぎ、書中をもちまして厚く御礼申し上げます。
+
+敬具`
+  },
+];
+
+function generate() {
+  const sceneIdx  = parseInt(document.querySelector('input[name="scene"]:checked').value);
+  const month     = parseInt(document.getElementById('month').value);
+  const sender    = document.getElementById('sender').value.trim() || '○○株式会社　担当者';
+  const recipient = document.getElementById('recipient').value.trim() || '○○株式会社　ご担当者様';
+  const subject   = document.getElementById('subject').value.trim() || 'このたびのご縁';
+
+  const kisetsu = KISETSU[month];
+  const scene   = SCENES[sceneIdx];
+  const today   = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const letter = `${today}\n${scene.title}\n\n${recipient}\n\n` + scene.body(recipient, subject, kisetsu) + `\n\n${sender}`;
+  document.getElementById('output').value = letter;
+
+  localStorage.setItem('app-factory-thank-you-letter-formal-jp-v1', JSON.stringify({ sceneIdx, month, sender, recipient, subject, ts: Date.now() }));
+}
+
+function copyText() {
+  const text = document.getElementById('output').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'コピー済！';
+    setTimeout(() => btn.textContent = 'コピー', 1500);
+  }).catch(() => {
+    document.getElementById('output').select();
+    document.execCommand('copy');
+  });
+}
+
+// 現在月を初期値に
+document.getElementById('month').value = new Date().getMonth() + 1;
+
+// 復元
+(function restore() {
+  const saved = localStorage.getItem('app-factory-thank-you-letter-formal-jp-v1');
+  if (!saved) return;
+  try {
+    const d = JSON.parse(saved);
+    if (d.sceneIdx !== undefined) document.querySelectorAll('input[name="scene"]')[d.sceneIdx].checked = true;
+    if (d.month)     document.getElementById('month').value = d.month;
+    if (d.sender)    document.getElementById('sender').value = d.sender;
+    if (d.recipient) document.getElementById('recipient').value = d.recipient;
+    if (d.subject)   document.getElementById('subject').value = d.subject;
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
